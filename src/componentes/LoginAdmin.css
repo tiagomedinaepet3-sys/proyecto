@@ -1,0 +1,309 @@
+/* ==========================================================
+   LoginAdmin.css — acceso del operador (/admin/login)
+   Misma estética que el inicio: ojo de partículas a la izquierda y el
+   formulario a la derecha, en una sola pantalla.
+========================================================== */
+
+.acceso {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--color-void);
+}
+
+.acceso__pantalla {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: clamp(24px, 4vw, 64px);
+  width: 100%;
+  max-width: 1280px;
+  height: 100%;
+  margin: 0 auto;
+  padding: clamp(18px, 3.5vh, 36px) 24px clamp(20px, 5vh, 56px);
+}
+
+.acceso__volver {
+  grid-column: 1 / -1;
+  justify-self: start;
+  font-size: 13px;
+}
+
+.flecha--atras {
+  margin-right: 4px;
+}
+
+/* lienzo de partículas: toda la pantalla, detrás del contenido */
+.acceso__lienzo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- Triángulo grande que se dibuja solo ---------- */
+.acceso__marca {
+  grid-column: 1;
+  grid-row: 2;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+.acceso__marca svg {
+  width: min(100%, 62vh);
+  max-height: 100%;
+  overflow: visible;
+}
+
+.tri {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tri polygon {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1; /* oculto: se va dibujando */
+  animation: dibujar 1.8s var(--ease) forwards;
+}
+
+.tri--exterior polygon {
+  stroke: var(--color-electric-iris);
+  stroke-width: 1.4;
+  animation-delay: 0.3s;
+}
+
+.tri--medio polygon {
+  stroke: var(--color-saffron-spark);
+  stroke-width: 1;
+  animation-delay: 0.7s;
+}
+
+.tri--interior polygon {
+  stroke: var(--color-bone-white);
+  stroke-width: 1;
+  animation-delay: 1.1s;
+}
+
+/* una vez dibujados, giran despacio en sentidos opuestos */
+.tri--exterior {
+  animation: girar-tri 90s linear 2.2s infinite;
+}
+.tri--medio {
+  animation: girar-tri 60s linear 2.2s infinite reverse;
+}
+.tri--interior {
+  animation: girar-tri 40s linear 2.2s infinite;
+}
+
+@keyframes dibujar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes girar-tri {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Aparición escalonada del formulario ---------- */
+.elemento {
+  animation: aparecer 0.9s var(--ease) both;
+  animation-delay: calc(0.9s + var(--i, 0) * 0.14s);
+}
+
+.palabra {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.palabra > span {
+  display: inline-block;
+  animation: subir-palabra 1.1s var(--ease) both;
+  animation-delay: calc(0.6s + var(--i, 0) * 0.12s);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+
+@keyframes subir-palabra {
+  from {
+    transform: translateY(115%);
+  }
+}
+
+.acceso__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  margin-top: 6px;
+}
+
+.acceso__acciones .boton {
+  margin-top: 0;
+}
+
+.acceso__saltear {
+  background: none;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  font-size: 12px;
+}
+
+.acceso__formulario {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  width: 100%;
+  max-width: 400px;
+}
+
+.acceso__formulario .titulo {
+  margin: 8px 0 28px;
+}
+
+.campo {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.campo label {
+  color: var(--color-silver-mist);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.campo input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid #2a2a2a;
+  border-radius: 14px;
+  background: #0d0d0d;
+  color: var(--color-bone-white);
+  font: inherit;
+  font-weight: 200;
+  transition: border-color 0.2s var(--ease);
+}
+
+.campo input:hover {
+  border-color: #3a3a3a;
+}
+
+.campo input:focus-visible {
+  border-color: var(--color-electric-iris);
+  outline: 2px solid var(--color-electric-iris);
+  outline-offset: 2px;
+}
+
+.campo input[aria-invalid="true"] {
+  border-color: #ff6b6b;
+}
+
+.campo__error {
+  color: #ff8a8a;
+  font-size: 13px;
+}
+
+.campo__error--general {
+  margin-bottom: 14px;
+}
+
+.acceso__formulario .boton {
+  margin-top: 6px;
+}
+
+.acceso__formulario .boton[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.acceso__aviso {
+  margin-top: 28px;
+  color: var(--color-ash-gray);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* Celulares y ventanas bajas: se apila y se puede hacer scroll */
+@media (max-width: 899px), (max-height: 559px) {
+  .acceso {
+    height: auto;
+    min-height: 100svh;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .acceso__pantalla {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    gap: 16px;
+  }
+
+  .acceso__marca {
+    height: 180px;
+    flex: none;
+  }
+
+  .acceso__formulario {
+    align-self: stretch;
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elemento,
+  .palabra > span,
+  .tri polygon,
+  .tri {
+    animation: none;
+  }
+
+  .tri polygon {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* aviso de sesión ya abierta */
+.acceso__sesion {
+  margin-bottom: 20px;
+  color: var(--color-silver-mist);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.acceso__enlace {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-bone-white);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.acceso__enlace:hover {
+  text-decoration-color: var(--color-bone-white);
+}

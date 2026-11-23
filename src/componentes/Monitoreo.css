@@ -1,0 +1,625 @@
+/* ==========================================================
+   Monitoreo.css — interfaz técnica (/admin/monitoreo)
+   Una sola pantalla en bloques, sin cards ni bordes (estética del inicio):
+   los bloques se separan con espacio y rótulos color azafrán.
+========================================================== */
+
+.monitor {
+  --verde: #2bb39a;
+  --rojo: #ff6b6b;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  padding: clamp(12px, 2.4vh, 24px) clamp(16px, 2.4vw, 32px);
+  background: var(--color-void);
+  font-size: 13px;
+  font-weight: 200;
+}
+
+/* ---------- Encabezado ---------- */
+.monitor__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding-bottom: clamp(10px, 2vh, 20px);
+}
+
+.monitor__marca {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.monitor__titulo {
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+
+.monitor__estado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  color: var(--color-silver-mist);
+}
+
+.monitor__estado strong {
+  color: var(--color-bone-white);
+  font-weight: 400;
+}
+
+.punto {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--color-ash-gray);
+}
+
+.punto--activo {
+  background: var(--verde);
+}
+
+.punto--cargando {
+  background: var(--color-saffron-spark);
+}
+
+.punto--error {
+  background: var(--rojo);
+}
+
+.monitor__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+}
+
+.monitor__acciones .boton-texto {
+  background: none;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  font-size: 12px;
+}
+
+/* ---------- Grilla de bloques ---------- */
+.monitor__grilla {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(14px, 2.4vh, 26px) clamp(20px, 2.8vw, 44px);
+}
+
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.bloque--historial {
+  grid-column: 1 / 3;
+}
+
+.bloque--registro {
+  grid-column: 3;
+}
+
+.bloque__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.bloque__cabecera .boton-texto {
+  background: none;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  font-size: 12px;
+}
+
+.bloque__nota {
+  color: var(--color-ash-gray);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.bloque__nota strong {
+  color: var(--color-silver-mist);
+  font-weight: 400;
+}
+
+.bloque__nota--pie {
+  margin-top: auto;
+}
+
+.bloque__vacio {
+  color: var(--color-silver-mist);
+  line-height: 1.5;
+}
+
+/* ---------- Cámara ---------- */
+.camara__marco {
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size; /* permite calcular el tamaño 4:3 que entra en el bloque */
+}
+
+.camara__imagen {
+  display: grid;
+  place-items: center;
+  width: min(100cqw, 133.33cqh);
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 24px;
+  background: #0d0d0d;
+}
+
+.camara__imagen canvas,
+.camara__imagen img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.camara__vacia {
+  padding: 16px;
+  color: var(--color-ash-gray);
+  text-align: center;
+}
+
+/* ---------- Detección ---------- */
+.deteccion__clase {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  font-size: clamp(22px, 4vh, 34px);
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.deteccion__valor {
+  font-size: clamp(18px, 3.2vh, 28px);
+  font-weight: 200;
+  font-variant-numeric: tabular-nums;
+}
+
+.barras {
+  display: grid;
+  gap: 6px;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.barras__fila {
+  display: grid;
+  grid-template-columns: minmax(70px, 28%) 1fr 48px;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-silver-mist);
+}
+
+.barras__fila--ganadora {
+  color: var(--color-bone-white);
+}
+
+.barras__nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barras__pista {
+  position: relative;
+  height: 6px;
+  border-radius: 3px;
+  background: #1c1c1c;
+}
+
+.barras__relleno {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 3px;
+  background: var(--color-ash-gray);
+  transition: width 0.2s linear;
+}
+
+.barras__fila--ganadora .barras__relleno {
+  background: var(--color-electric-iris);
+}
+
+.barras__umbral {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 1px;
+  background: var(--color-saffron-spark);
+  opacity: 0.8;
+}
+
+.barras__porcentaje {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Evento ---------- */
+.evento__json {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #0d0d0d;
+  color: var(--color-bone-white);
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.parametros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: auto;
+}
+
+.parametros div {
+  display: flex;
+  gap: 6px;
+}
+
+.parametros dt {
+  color: var(--color-ash-gray);
+}
+
+.parametros dd {
+  color: var(--color-bone-white);
+  font-weight: 400;
+}
+
+/* ---------- Historial ---------- */
+.tabla__marco {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabla th,
+.tabla td {
+  padding: 5px 16px 5px 0;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tabla th {
+  position: sticky;
+  top: 0;
+  background: var(--color-void);
+  color: var(--color-ash-gray);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.tabla td {
+  color: var(--color-silver-mist);
+}
+
+/* ---------- Estado y errores ---------- */
+.registro {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  color: var(--color-silver-mist);
+}
+
+.registro__item span {
+  margin-right: 8px;
+  color: var(--color-ash-gray);
+  font-variant-numeric: tabular-nums;
+}
+
+.registro__item--error {
+  color: #ff9a9a;
+}
+
+.registro__error {
+  color: #ff9a9a;
+  line-height: 1.4;
+}
+
+.registro__aviso {
+  color: var(--color-saffron-spark);
+  line-height: 1.4;
+}
+
+.monitor :focus-visible {
+  outline: 2px solid var(--color-electric-iris);
+  outline-offset: 2px;
+}
+
+/* ---------- Pantallas chicas: se apila y se hace scroll ---------- */
+@media (max-width: 999px), (max-height: 619px) {
+  .monitor {
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  .monitor__grilla {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    min-height: auto;
+    gap: 28px;
+  }
+
+  /* en la versión apilada cada bloque ocupa su alto natural */
+  .bloque {
+    flex: none;
+    min-height: auto;
+  }
+
+  .camara__marco {
+    flex: none;
+    container-type: normal;
+  }
+
+  .camara__imagen {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .tabla__marco,
+  .registro {
+    max-height: 240px;
+  }
+
+  .evento__json {
+    max-height: 260px;
+  }
+}
+
+/* ==========================================================
+   Ajustes de estilo para que se vea como el resto de la app
+   (mismo fondo de triángulos, botón violeta, etiquetas, tipografía y
+   aparición escalonada del inicio)
+========================================================== */
+.monitor {
+  position: relative;
+  font-size: 14px;
+}
+
+.monitor__cabecera,
+.monitor__grilla {
+  position: relative;
+  z-index: 1;
+}
+
+.monitor__marca {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.monitor__marca > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.monitor__logo {
+  flex: none;
+  fill: none;
+  stroke: var(--color-electric-iris);
+  stroke-width: 1.6;
+}
+
+.monitor__titulo {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+
+/* chips de estado = la misma etiqueta del inicio */
+.monitor__estado {
+  align-items: center;
+  gap: 8px;
+}
+
+.monitor__estado .etiqueta {
+  font-size: 11px;
+}
+
+.monitor__estado .etiqueta .punto {
+  margin-right: 6px;
+}
+
+/* botones: los del resto de la app, en tamaño chico */
+.boton--chico {
+  min-height: 36px;
+  padding: 0 18px;
+  font-size: 12px;
+}
+
+.bloque__cabecera .boton-texto--chico,
+.panel__cabecera .boton-texto--chico,
+.monitor__acciones .boton-texto {
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 12px;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.35);
+  text-underline-offset: 6px;
+  cursor: pointer;
+}
+
+/* superficies redondeadas como el resto */
+.evento__json {
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.barras__pista {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.deteccion__clase {
+  font-size: clamp(26px, 5vh, 44px);
+}
+
+/* aparición escalonada de los bloques al entrar */
+.bloque {
+  animation: bloque-entra 0.9s var(--ease) both;
+  animation-delay: calc(0.1s + var(--i, 0) * 0.12s);
+}
+
+@keyframes bloque-entra {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloque {
+    animation: none;
+  }
+}
+
+/* ---------- Panel "Controlar los ojos" (lateral, no modal) ---------- */
+.panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(360px, 100%);
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--color-void);
+  border-left: 1px solid var(--color-ash-gray);
+  outline: none;
+  animation: panel-entra 0.35s var(--ease);
+}
+
+@keyframes panel-entra {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+
+.panel__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel__grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.panel__titulo {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--color-saffron-spark);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.panel__opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.panel__opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 14px;
+  color: var(--color-bone-white);
+  font: inherit;
+  font-size: 13px;
+  background: transparent;
+  border: 1px solid var(--color-ash-gray);
+  border-radius: 24px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.panel__opcion:hover:not(:disabled) {
+  border-color: var(--color-silver-mist);
+}
+
+.panel__opcion[aria-pressed="true"] {
+  background: rgba(128, 82, 255, 0.18);
+  border-color: var(--color-electric-iris);
+}
+
+.panel__opcion:focus-visible {
+  outline: 2px solid var(--color-electric-iris);
+  outline-offset: 2px;
+}
+
+.panel__grupo:disabled .panel__opcion {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.panel__icono {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.12;
+  stroke-linejoin: round;
+}
+
+.panel__icono .rel {
+  fill: currentColor;
+  fill-opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

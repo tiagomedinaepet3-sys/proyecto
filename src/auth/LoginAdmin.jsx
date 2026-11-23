@@ -1,0 +1,131 @@
+import { useRef, useState } from "react";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import "./LoginAdmin.css";
+import ParticulasOjo from "./ParticulasOjo";
+import { haySesion, iniciarSesion } from "../auth/sesion";
+
+/* ==========================================================
+   LoginAdmin — acceso del operador  (ruta /admin/login)
+   Login PROVISORIO: ver auth/sesion.js. Las reglas de validación se
+   muestran al salir de cada campo (no mientras se escribe).
+========================================================== */
+
+function LoginAdmin() {
+  const navigate = useNavigate();
+  const ubicacion = useLocation();
+  const cajaOjo = useRef(null);
+
+  const [usuario, setUsuario] = useState("");
+  const [clave, setClave] = useState("");
+  const [tocados, setTocados] = useState({ usuario: false, clave: false });
+  const [errorLogin, setErrorLogin] = useState("");
+  const [enviando, setEnviando] = useState(false);
+
+  // Si ya hay sesión, no tiene sentido mostrar el formulario
+  if (haySesion()) return <Navigate to="/admin/monitoreo" replace />;
+
+  const errores = {
+    usuario: usuario.trim() ? "" : "Escribí tu usuario.",
+    clave: clave ? "" : "Escribí tu contraseña.",
+  };
+
+  async function enviar(e) {
+    e.preventDefault();
+    setTocados({ usuario: true, clave: true });
+    if (errores.usuario || errores.clave) return;
+    setEnviando(true);
+    setErrorLogin("");
+    const respuesta = await iniciarSesion(usuario.trim(), clave);
+    if (respuesta.ok) {
+      const destino = (ubicacion.state && ubicacion.state.desde) || "/admin/monitoreo";
+      navigate(destino, { replace: true });
+    } else {
+      setEnviando(false);
+      setErrorLogin("El usuario o la contraseña no coinciden. Revisalos y probá de nuevo.");
+    }
+  }
+
+  const campo = (nombre) => ({
+    "aria-invalid": tocados[nombre] && errores[nombre] ? "true" : "false",
+    "aria-describedby": tocados[nombre] && errores[nombre] ? `error-${nombre}` : undefined,
+    onBlur: () => setTocados((t) => ({ ...t, [nombre]: true })),
+  });
+
+  return (
+    <div className="acceso">
+      <ParticulasOjo ancla={cajaOjo} />
+
+      <main className="acceso__pantalla">
+        <Link className="boton-texto acceso__volver" to="/">
+          <span className="flecha flecha--atras">←</span> Volver al inicio
+        </Link>
+
+        <div className="acceso__ojo" ref={cajaOjo} aria-hidden="true" />
+
+        <section className="acceso__formulario" aria-labelledby="titulo-acceso">
+          <p className="rotulo">Monitorización</p>
+          <h1 id="titulo-acceso" className="titulo titulo--md">
+            Acceso del operador
+          </h1>
+
+          <form onSubmit={enviar} noValidate>
+            <div className="campo">
+              <label htmlFor="usuario">Usuario</label>
+              <input
+                id="usuario"
+                name="usuario"
+                type="text"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck="false"
+                value={usuario}
+                onChange={(e) => setUsuario(e.target.value)}
+                {...campo("usuario")}
+              />
+              {tocados.usuario && errores.usuario && (
+                <p id="error-usuario" className="campo__error">
+                  {errores.usuario}
+                </p>
+              )}
+            </div>
+
+            <div className="campo">
+              <label htmlFor="clave">Contraseña</label>
+              <input
+                id="clave"
+                name="clave"
+                type="password"
+                autoComplete="current-password"
+                value={clave}
+                onChange={(e) => setClave(e.target.value)}
+                {...campo("clave")}
+              />
+              {tocados.clave && errores.clave && (
+                <p id="error-clave" className="campo__error">
+                  {errores.clave}
+                </p>
+              )}
+            </div>
+
+            {errorLogin && (
+              <p className="campo__error campo__error--general" role="alert">
+                {errorLogin}
+              </p>
+            )}
+
+            <button type="submit" className="boton" disabled={enviando}>
+              {enviando ? "Verificando…" : "Iniciar sesión"} <span className="flecha">→</span>
+            </button>
+          </form>
+
+          <p className="acceso__aviso">
+            Acceso provisorio de prueba. El inicio de sesión real se conectará cuando esté el backend (PHP y
+            MySQL).
+          </p>
+        </section>
+      </main>
+    </div>
+  );
+}
+
+export default LoginAdmin;

@@ -1,0 +1,340 @@
+/* ==========================================================
+   Inicio.css — Pantalla de inicio de UNA sola vista (sin scroll
+   en pantallas de escritorio). Lo compartido (colores, tipografías,
+   .boton, .titulo, .rotulo, .etiqueta, .imagen) está en index.css.
+
+   ÍNDICE
+     1. Base y fondo
+     2. Animación de aparición
+     3. Estructura (grilla de la pantalla)
+     4. Columna izquierda: presentación
+     5. Columna derecha: ojo y equipo
+     6. Franja inferior
+     7. Pantallas chicas (con scroll)
+========================================================== */
+
+/* ---------- 1. Base y fondo ---------- */
+.inicio {
+  position: relative;
+  height: 100vh;
+  height: 100svh; /* alto exacto de la ventana: no hay scroll */
+  overflow: hidden;
+  background: var(--color-void);
+}
+
+.fondo-triangulos {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.triangulo {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  color: var(--color);
+  opacity: var(--op);
+}
+
+.triangulo svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  animation: girar var(--dur) linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- 2. Animación de aparición ----------
+   El atributo data-anim="si" lo agrega el JavaScript. Si no se agregara
+   (por ejemplo, sin JS), el contenido se ve igual, sin animación. */
+[data-anim="si"] [data-revelar="arriba"] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 1s var(--ease), transform 1s var(--ease);
+  transition-delay: calc(var(--retraso, 0) * 1ms);
+}
+
+[data-anim="si"] [data-revelar="arriba"].visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* títulos: cada palabra sube desde una "ventana" */
+.palabra {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.palabra > span {
+  display: inline-block;
+}
+
+[data-anim="si"] [data-revelar="palabras"] .palabra > span {
+  transform: translateY(115%);
+  transition: transform 1.1s var(--ease);
+  transition-delay: calc(var(--i, 0) * 80ms);
+}
+
+[data-anim="si"] [data-revelar="palabras"].visible .palabra > span {
+  transform: none;
+}
+
+/* ---------- 3. Estructura ---------- */
+.pantalla {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  column-gap: clamp(24px, 4vw, 64px);
+  row-gap: clamp(12px, 2.5vh, 28px);
+  width: 100%;
+  max-width: 1440px;
+  height: 100%;
+  margin: 0 auto;
+  padding: clamp(20px, 4vh, 44px) 24px clamp(14px, 2.5vh, 26px);
+}
+
+/* ---------- 4. Columna izquierda ---------- */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(12px, 2.4vh, 24px);
+  min-height: 0;
+}
+
+.hero .titulo--display {
+  font-size: clamp(40px, min(10.5vh, 6.6vw), 104px);
+}
+
+.hero__bajada {
+  max-width: 460px;
+  color: var(--color-bone-white);
+  font-size: clamp(15px, 2.2vh, 18px);
+}
+
+.hero__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 28px;
+}
+
+/* ---------- 5. Columna derecha ---------- */
+.lateral {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 2vh, 22px);
+  min-height: 0;
+}
+
+.ojo {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* el lienzo de partículas cubre toda la pantalla, detrás del contenido */
+.hero__lienzo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.equipo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.integrante {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.integrante__foto {
+  flex: none;
+  width: clamp(44px, 7vh, 60px);
+}
+
+.integrante__foto .imagen {
+  border-radius: 14px;
+}
+
+/* En una foto tan chica no entra el texto del aviso: solo queda el recuadro */
+.integrante__foto .imagen__vacia,
+.franja__logo .imagen__vacia {
+  padding: 4px;
+}
+
+.integrante__foto .imagen__vacia code,
+.integrante__foto .imagen__vacia strong,
+.franja__logo .imagen__vacia code,
+.franja__logo .imagen__vacia strong {
+  display: none;
+}
+
+.integrante__rol {
+  font-size: 11px;
+}
+
+.integrante__nombre {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+/* ---------- 6. Franja inferior ---------- */
+.franja {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1.3fr 1.2fr 1fr;
+  gap: clamp(20px, 3vw, 48px);
+  color: var(--color-silver-mist);
+  font-size: 13px;
+  font-weight: 200;
+  line-height: 1.45;
+}
+
+.franja .rotulo {
+  margin-bottom: 6px;
+  font-size: 11px;
+}
+
+.franja__institucion {
+  display: flex;
+  gap: 14px;
+}
+
+.franja__logo {
+  flex: none;
+  width: 48px;
+}
+
+.franja__logo .imagen {
+  border-radius: 12px;
+}
+
+.franja__docentes {
+  margin-top: 4px;
+  color: var(--color-ash-gray);
+  font-size: 12px;
+}
+
+.franja__etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- Transición hacia /vision ----------
+   El lienzo (con el ojo) se agranda desde el centro del ojo hasta llenar la
+   pantalla y se desvanece; el resto del contenido se apaga antes. */
+.inicio--saliendo {
+  pointer-events: none;
+}
+
+.inicio--saliendo .pantalla {
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+
+.inicio--saliendo .fondo-triangulos {
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+}
+
+.inicio--saliendo .hero__lienzo {
+  transform-origin: var(--ojo-x, 70%) var(--ojo-y, 50%);
+  animation: acercar-ojo 0.8s cubic-bezier(0.55, 0, 0.85, 0.35) forwards;
+}
+
+@keyframes acercar-ojo {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(9);
+    opacity: 0;
+  }
+}
+
+/* ---------- 7. Pantallas chicas: acá sí se puede hacer scroll ----------
+   En celulares, o en ventanas muy bajas, no entra todo en una sola vista
+   sin que quede ilegible, así que la pantalla se apila y crece. */
+@media (max-width: 899px), (max-height: 559px) {
+  .inicio {
+    height: auto;
+    min-height: 100svh;
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .pantalla {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    gap: 20px;
+    padding-top: 24px;
+    padding-bottom: 28px;
+  }
+
+  /* orden en celular: ojo, presentación, equipo, franja inferior */
+  .lateral {
+    display: contents;
+  }
+
+  .ojo {
+    order: -1;
+    flex: none;
+    height: 240px;
+  }
+
+  .equipo-bloque {
+    order: 1;
+  }
+
+  .franja {
+    order: 2;
+  }
+
+  .hero {
+    padding-block: 8px;
+  }
+
+  .hero .titulo--display {
+    font-size: clamp(44px, 14vw, 80px);
+  }
+
+  .equipo {
+    grid-template-columns: 1fr;
+  }
+
+  .franja {
+    grid-template-columns: 1fr;
+  }
+}
