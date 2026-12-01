@@ -2,22 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import * as tmImage from "@teachablemachine/image";
 import { CONFIG, CLASE_SIN_DETECCION, EVENTOS_POR_CLASE } from "./configuracion";
 import { crearFiltro } from "./filtroEventos";
-
-/* ==========================================================
-   MotorVision
-   Es el ÚNICO lugar donde se usa la cámara y el modelo. Las dos
-   interfaces (monitorización y personas) leen sus resultados con
-   useMotorVision(), así no se procesa dos veces.
-
-   Qué hace:
-     1. Carga el modelo de Teachable Machine.
-     2. Pide la cámara.
-     3. Predice varias veces por segundo.
-     4. Pasa cada predicción por el filtro y, si corresponde, genera un EVENTO.
-
-   Qué NO hace todavía: enviar los eventos al backend / al Cerebro.
-   Por ahora solo los genera y los guarda en una lista en memoria.
-========================================================== */
+import { enviarEventoAPHP } from "../servicios/apiVision";
 
 const Contexto = createContext(null);
 
@@ -27,7 +12,6 @@ export function useMotorVision() {
   return valor;
 }
 
-/* Fecha en formato ISO con la zona horaria local, por ejemplo 2026-11-04T20:15:00-03:00 */
 function fechaISOLocal(fecha) {
   const dos = (n) => String(n).padStart(2, "0");
   const minutos = -fecha.getTimezoneOffset();
@@ -40,8 +24,6 @@ function fechaISOLocal(fecha) {
   );
 }
 
-/* Convierte el error del navegador en uno que se entienda.
-   Así un problema técnico NO se confunde con "no se reconoció nada". */
 function errorDeCamara(e) {
   const nombre = e && e.name;
   if (nombre === "NotAllowedError" || nombre === "SecurityError") {
@@ -57,21 +39,19 @@ function errorDeCamara(e) {
 }
 
 export function MotorVision({ children }) {
-  // Estado visible para las pantallas
-  const [estado, setEstado] = useState("inactivo"); // inactivo | cargando | activo | detenido | error
-  const [error, setError] = useState(null); // { tipo, mensaje } cuando estado === "error"
-  const [prediccion, setPrediccion] = useState(null); // última predicción
-  const [eventos, setEventos] = useState([]); // últimos eventos generados
-  const [canvas, setCanvas] = useState(null); // imagen de la cámara (solo para monitorización)
+  const [estado, setEstado] = useState("inactivo");
+  const [error, setError] = useState(null);
+  const [prediccion, setPrediccion] = useState(null);
+  const [eventos, setEventos] = useState([]);
+  const [canvas, setCanvas] = useState(null);
   const [claseSinMapear, setClaseSinMapear] = useState(null);
 
-  // Cosas internas que no necesitan redibujar la pantalla
   const interno = useRef({
     modelo: null,
     camara: null,
     activo: false,
     iniciando: false,
-    cancelar: false, // se pidió detener mientras todavía se estaba iniciando
+    cancelar: false,
     cuadro: 0,
     ultimaPrediccion: 0,
     prediciendo: false,
@@ -79,7 +59,6 @@ export function MotorVision({ children }) {
     filtro: crearFiltro(CONFIG),
   });
 
-  /* Recibe la salida del modelo y decide qué hacer con ella */
   const procesar = useCallback((salida, ahora) => {
     const r = interno.current;
     const mejor = salida.reduce((a, b) => (b.probability > a.probability ? b : a));
@@ -94,13 +73,14 @@ export function MotorVision({ children }) {
     });
 
     if (sinDeteccion) {
-      r.filtro.procesar(null, 0, ahora); // reinicia la cuenta
+      r.filtro.procesar(null, 0, ahora);
       return;
     }
+
     const regla = EVENTOS_POR_CLASE[clave];
     if (!regla) {
       r.filtro.procesar(null, 0, ahora);
-      setClaseSinMapear(mejor.className); // le avisamos al programador
+      setClaseSinMapear(mejor.className);
       return;
     }
     setClaseSinMapear(null);
@@ -115,16 +95,58 @@ export function MotorVision({ children }) {
       destino: "cerebro",
       objeto: regla.objeto,
       confianza: Number(mejor.probability.toFixed(2)),
-      posicion: null, // Teachable Machine no informa dónde está el objeto
+      posicion: null,
       fecha: fechaISOLocal(new Date(ahora)),
       id: `vis-${String(r.contadorEventos).padStart(6, "0")}`,
       version: "0.1",
     };
-    // "generado": todavía no se registró ni se envió a ningún lado
-    setEventos((lista) => [{ contrato, estado: "generado" }, ...lista].slice(0, 50));
+
+    const itemInicial = {
+      contrato,
+      estado: "generado",
+      idRegistro: null,
+      detalleEnvio: null,
+    };
+
+    setEventos((lista) => [itemInicial, ...lista].slice(0, 50));
+
+    enviarEventoAPHP(contrato)
+      .then((respuesta) => {
+        const estadoFinal =
+          respuesta.estado_envio === "confirmado"
+            ? "confirmado"
+            : respuesta.estado_envio === "fallido"
+            ? "fallido"
+            : "registrado";
+
+        setEventos((lista) =>
+          lista.map((item) =>
+            item.contrato.id === contrato.id
+              ? {
+                  ...item,
+                  estado: estadoFinal,
+                  idRegistro: respuesta.id_registro ?? null,
+                  detalleEnvio: respuesta.resultado_envio ?? null,
+                }
+              : item
+          )
+        );
+      })
+      .catch((err) => {
+        setEventos((lista) =>
+          lista.map((item) =>
+            item.contrato.id === contrato.id
+              ? {
+                  ...item,
+                  estado: "fallido",
+                  detalleEnvio: err.message || "Error al conectar con XAMPP",
+                }
+              : item
+          )
+        );
+      });
   }, []);
 
-  /* Libera la cámara y frena el bucle */
   const liberar = useCallback(() => {
     const r = interno.current;
     r.activo = false;
@@ -133,7 +155,7 @@ export function MotorVision({ children }) {
       try {
         r.camara.stop();
       } catch (e) {
-        /* la cámara ya estaba detenida */
+        // cámara ya detenida
       }
       r.camara = null;
     }
@@ -150,7 +172,6 @@ export function MotorVision({ children }) {
     [liberar]
   );
 
-  /* Bucle principal: actualiza la imagen y pide predicciones sin pasarse de la frecuencia */
   const bucle = useCallback(
     async (ahora) => {
       const r = interno.current;
@@ -178,7 +199,7 @@ export function MotorVision({ children }) {
     const r = interno.current;
     if (r.activo) return;
     if (r.iniciando) {
-      r.cancelar = false; // ya se está iniciando: si habían pedido detener, se arrepintieron
+      r.cancelar = false;
       return;
     }
     r.iniciando = true;
@@ -186,7 +207,6 @@ export function MotorVision({ children }) {
     setError(null);
     setEstado("cargando");
 
-    // 1) modelo (se carga una sola vez)
     if (!r.modelo) {
       try {
         r.modelo = await tmImage.load(`${CONFIG.rutaModelo}model.json`, `${CONFIG.rutaModelo}metadata.json`);
@@ -200,10 +220,9 @@ export function MotorVision({ children }) {
       }
     }
 
-    // 2) cámara
     try {
-      const camara = new tmImage.Webcam(400, 300, true); // ancho, alto, espejo
-      await camara.setup(); // acá el navegador pide el permiso
+      const camara = new tmImage.Webcam(400, 300, true);
+      await camara.setup();
       await camara.play();
       r.camara = camara;
     } catch (e) {
@@ -212,13 +231,11 @@ export function MotorVision({ children }) {
       return;
     }
 
-    // Si mientras tanto se pidió detener (por ejemplo, se salió de la pantalla),
-    // se apaga la cámara que recién se abrió y no se arranca el bucle.
     if (r.cancelar) {
       try {
         r.camara.stop();
       } catch (e) {
-        /* ya estaba detenida */
+        // cámara ya detenida
       }
       r.camara = null;
       r.iniciando = false;
@@ -227,7 +244,6 @@ export function MotorVision({ children }) {
       return;
     }
 
-    // 3) todo listo
     r.activo = true;
     r.iniciando = false;
     r.filtro.reiniciar();
@@ -243,7 +259,6 @@ export function MotorVision({ children }) {
     setEstado("detenido");
   }, [liberar]);
 
-  // Si se cierra la aplicación, se apaga la cámara
   useEffect(() => liberar, [liberar]);
 
   const valor = useMemo(

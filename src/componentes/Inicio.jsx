@@ -116,9 +116,6 @@ function Inicio() {
               Iniciar sesión como operador <span className="flecha">→</span>
             </Link>
           </div>
-          <span className="etiqueta" data-revelar="arriba" style={{ "--retraso": 600 }}>
-            Prototipo · Etapa 2 en desarrollo
-          </span>
         </section>
 
         {/* ============ COLUMNA DERECHA: el ojo y el equipo ============ */}

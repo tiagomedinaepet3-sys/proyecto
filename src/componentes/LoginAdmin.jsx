@@ -2,15 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import "./LoginAdmin.css";
 import CampoParticulas from "./CampoParticulas";
-import { cerrarSesion, entrarSinLogin, haySesion, iniciarSesion, usuarioActual } from "../auth/sesion";
-
-/* ==========================================================
-   LoginAdmin — acceso del operador  (ruta /admin/login)
-   Login PROVISORIO: ver auth/sesion.js. Las reglas de validación se
-   muestran al salir de cada campo (no mientras se escribe).
-   Fondo: triángulos que llegan desde afuera (CampoParticulas) y un triángulo
-   grande que se dibuja solo. Sin el ojo, para diferenciarlo del inicio.
-========================================================== */
+import { cerrarSesion, haySesion, iniciarSesion, usuarioActual } from "../auth/sesion";
 
 function LoginAdmin() {
   const navigate = useNavigate();
@@ -22,20 +14,12 @@ function LoginAdmin() {
   const [errorLogin, setErrorLogin] = useState("");
   const [enviando, setEnviando] = useState(false);
 
-  // Si ya había una sesión abierta se avisa, pero el formulario se muestra igual
-  // (así siempre se puede ver y probar el login).
   const [sesionAbierta, setSesionAbierta] = useState(haySesion() ? usuarioActual() : null);
 
   const errores = {
-    usuario: usuario.trim() ? "" : "Escribí tu usuario.",
+    usuario: usuario.trim() ? "" : "Escribí tu correo o usuario.",
     clave: clave ? "" : "Escribí tu contraseña.",
   };
-
-  /* TEMPORAL: entra sin credenciales. Borrar cuando exista el login real. */
-  function saltear() {
-    entrarSinLogin();
-    navigate("/admin/monitoreo", { replace: true });
-  }
 
   async function enviar(e) {
     e.preventDefault();
@@ -68,7 +52,6 @@ function LoginAdmin() {
           <span className="flecha flecha--atras">←</span> Volver al inicio
         </Link>
 
-        {/* Triángulo grande que se dibuja solo (motivo de la marca, no un ícono) */}
         <div className="acceso__marca" aria-hidden="true">
           <svg viewBox="0 0 200 180" focusable="false">
             <g className="tri tri--exterior">
@@ -121,7 +104,7 @@ function LoginAdmin() {
 
           <form onSubmit={enviar} noValidate>
             <div className="campo elemento" style={{ "--i": 1 }}>
-              <label htmlFor="usuario">Usuario</label>
+              <label htmlFor="usuario">Correo</label>
               <input
                 id="usuario"
                 name="usuario"
@@ -168,17 +151,8 @@ function LoginAdmin() {
               <button type="submit" className="boton" disabled={enviando}>
                 {enviando ? "Verificando…" : "Iniciar sesión"} <span className="flecha">→</span>
               </button>
-              {/* TEMPORAL: se quita cuando exista el login real */}
-              <button type="button" className="boton-texto acceso__saltear" onClick={saltear}>
-                Saltear por ahora <span className="flecha">→</span>
-              </button>
             </div>
           </form>
-
-          <p className="acceso__aviso elemento" style={{ "--i": 4 }}>
-            Acceso provisorio de prueba. «Saltear por ahora» entra sin credenciales y es temporal. El inicio de
-            sesión real se conectará cuando esté el backend (PHP y MySQL).
-          </p>
         </section>
       </main>
     </div>

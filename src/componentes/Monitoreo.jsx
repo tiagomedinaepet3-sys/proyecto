@@ -6,6 +6,7 @@ import PanelOjos from "./PanelOjos";
 import { CONFIG as config } from "../motor/configuracion";
 import { useVisionRemota } from "../motor/useVisionRemota";
 import { cerrarSesion, usuarioActual } from "../auth/sesion";
+import { obtenerRegistrosPHP } from "../servicios/apiVision";
 
 /* ==========================================================
    Monitoreo — interfaz técnica del operador  (ruta /admin/monitoreo)
@@ -15,11 +16,6 @@ import { cerrarSesion, usuarioActual } from "../auth/sesion";
    dos veces. La comunicación entre las dos pantallas está en
    motor/canalVision.js (provisoria: dos pestañas del mismo navegador).
    Es la única pantalla donde se permite ver la imagen de la cámara.
-
-   Qué muestra: cámara, detección en vivo, último evento generado, estado y
-   errores técnicos, e historial de eventos DE ESTA SESIÓN (se pierde al
-   recargar). El historial guardado en MySQL y el envío de eventos al
-   Cerebro todavía no existen.
 ========================================================== */
 
 const ESTADOS = {
@@ -32,12 +28,19 @@ const ESTADOS = {
 
 const hora = (fecha) => (fecha instanceof Date ? fecha : new Date(fecha)).toLocaleTimeString("es-AR", { hour12: false });
 
-/* "2026-11-04T20:15:00-03:00" → "20:15:00" */
-const horaDeISO = (iso) => (iso && iso.length >= 19 ? iso.slice(11, 19) : "—");
+/* "2026-11-04T20:15:00-03:00" → "20:15:00" o "2026-11-30 19:19:32" → "19:19:32" */
+const horaDeISO = (iso) => {
+  if (!iso || typeof iso !== "string") return "—";
+  if (iso.includes("T") && iso.length >= 19) return iso.slice(11, 19);
+  if (iso.includes(" ") && iso.length >= 19) return iso.slice(11, 19);
+  return "—";
+};
 
 function Monitoreo() {
   const { canalDisponible, conectado, estado, error, prediccion, claseSinMapear, eventos, imagen, controles, lectura, enviarOrden } = useVisionRemota();
   const [panelAbierto, setPanelAbierto] = useState(false);
+  const [historialBD, setHistorialBD] = useState([]);
+  const [errorBD, setErrorBD] = useState(null);
   const navigate = useNavigate();
 
   // Registro de estado y errores técnicos (de esta sesión)
@@ -56,6 +59,33 @@ function Monitoreo() {
   useEffect(() => {
     if (error) agregarRegistro(`${error.tipo}: ${error.mensaje}`, true);
   }, [error]);
+
+  // Historial persistido en MySQL (tabla `registro` de `mi_app_login`)
+  useEffect(() => {
+    let montado = true;
+
+    async function cargarHistorial() {
+      try {
+        const filas = await obtenerRegistrosPHP(30);
+        if (montado) {
+          setHistorialBD(Array.isArray(filas) ? filas : []);
+          setErrorBD(null);
+        }
+      } catch (e) {
+        if (montado) {
+          setErrorBD(e.message || "No se pudo consultar la base de datos");
+        }
+      }
+    }
+
+    cargarHistorial();
+    const intervalo = setInterval(cargarHistorial, 3000);
+
+    return () => {
+      montado = false;
+      clearInterval(intervalo);
+    };
+  }, []);
 
   function salir() {
     cerrarSesion();
@@ -224,8 +254,7 @@ function Monitoreo() {
                 {JSON.stringify(ultimo.contrato, null, 2)}
               </pre>
               <p className="bloque__nota">
-                Estado: <strong>{ultimo.estado}</strong>. Todavía no se registra en la base de datos ni se envía al Cerebro. Contrato provisional v
-                {ultimo.contrato.version}.
+                Estado: <strong>{ultimo.estado}</strong>. Se envía a PHP/MySQL al generarse. Contrato provisional v{ultimo.contrato.version}.
               </p>
             </>
           ) : (
@@ -254,38 +283,42 @@ function Monitoreo() {
           </dl>
         </section>
 
-        {/* ===== Historial de la sesión ===== */}
+        {/* ===== Historial guardado en MySQL ===== */}
         <section className="bloque bloque--historial" style={{ "--i": 3 }} aria-labelledby="t-historial">
           <div className="bloque__cabecera">
             <h2 id="t-historial" className="rotulo">
-              Historial de eventos
+              Historial de eventos (MySQL)
             </h2>
-            <span className="bloque__nota">Solo de esta sesión · se pierde al recargar. El historial guardado llega con el backend.</span>
+            <span className="bloque__nota">
+              {errorBD ? `Error BD: ${errorBD}` : `Base mi_app_login · tabla registro (${historialBD.length} últimos)`}
+            </span>
           </div>
           <div className="tabla__marco">
-            {eventos.length === 0 ? (
-              <p className="bloque__vacio">Sin eventos todavía.</p>
+            {historialBD.length === 0 ? (
+              <p className="bloque__vacio">
+                {errorBD ? "No se pudo cargar el historial desde XAMPP." : "Sin eventos registrados en la base todavía."}
+              </p>
             ) : (
               <table className="tabla">
                 <thead>
                   <tr>
+                    <th scope="col">ID</th>
                     <th scope="col">Hora</th>
-                    <th scope="col">Id</th>
-                    <th scope="col">Evento</th>
-                    <th scope="col">Objeto</th>
-                    <th scope="col">Confianza</th>
-                    <th scope="col">Estado</th>
+                    <th scope="col">Tipo</th>
+                    <th scope="col">Detalle</th>
+                    <th scope="col">Envío</th>
+                    <th scope="col">Resultado</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {eventos.map((e) => (
-                    <tr key={e.contrato.id}>
-                      <td>{horaDeISO(e.contrato.fecha)}</td>
-                      <td>{e.contrato.id}</td>
-                      <td>{e.contrato.evento}</td>
-                      <td>{e.contrato.objeto}</td>
-                      <td>{(e.contrato.confianza * 100).toFixed(0)} %</td>
-                      <td>{e.estado}</td>
+                  {historialBD.map((fila) => (
+                    <tr key={fila.ID_registro}>
+                      <td>{fila.ID_registro}</td>
+                      <td>{horaDeISO(fila.fecha_y_hora)}</td>
+                      <td>{fila.tipo_de_evento}</td>
+                      <td>{fila.evento_generado}</td>
+                      <td>{fila.estado_envio}</td>
+                      <td>{fila.resultado_envio}</td>
                     </tr>
                   ))}
                 </tbody>

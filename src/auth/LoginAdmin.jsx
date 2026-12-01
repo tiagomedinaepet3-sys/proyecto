@@ -2,12 +2,12 @@ import { useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import "./LoginAdmin.css";
 import ParticulasOjo from "./ParticulasOjo";
-import { haySesion, iniciarSesion } from "../auth/sesion";
+import { haySesion, iniciarSesion } from "./sesion";
 
 /* ==========================================================
    LoginAdmin — acceso del operador  (ruta /admin/login)
-   Login PROVISORIO: ver auth/sesion.js. Las reglas de validación se
-   muestran al salir de cada campo (no mientras se escribe).
+   Las reglas de validación se muestran al salir de cada campo
+   (no mientras se escribe).
 ========================================================== */
 
 function LoginAdmin() {
@@ -21,11 +21,11 @@ function LoginAdmin() {
   const [errorLogin, setErrorLogin] = useState("");
   const [enviando, setEnviando] = useState(false);
 
-  // Si ya hay sesión, no tiene sentido mostrar el formulario
+  // Si ya hay sesión, redirige directo al monitoreo
   if (haySesion()) return <Navigate to="/admin/monitoreo" replace />;
 
   const errores = {
-    usuario: usuario.trim() ? "" : "Escribí tu usuario.",
+    usuario: usuario.trim() ? "" : "Escribí tu correo o usuario.",
     clave: clave ? "" : "Escribí tu contraseña.",
   };
 
@@ -60,7 +60,19 @@ function LoginAdmin() {
           <span className="flecha flecha--atras">←</span> Volver al inicio
         </Link>
 
-        <div className="acceso__ojo" ref={cajaOjo} aria-hidden="true" />
+        <div className="acceso__marca" aria-hidden="true">
+          <svg viewBox="0 0 200 180" focusable="false">
+            <g className="tri tri--exterior">
+              <polygon points="100,12 188,166 12,166" pathLength="1" />
+            </g>
+            <g className="tri tri--medio">
+              <polygon points="100,52 154,146 46,146" pathLength="1" />
+            </g>
+            <g className="tri tri--interior">
+              <polygon points="100,88 124,130 76,130" pathLength="1" />
+            </g>
+          </svg>
+        </div>
 
         <section className="acceso__formulario" aria-labelledby="titulo-acceso">
           <p className="rotulo">Monitorización</p>
@@ -70,7 +82,7 @@ function LoginAdmin() {
 
           <form onSubmit={enviar} noValidate>
             <div className="campo">
-              <label htmlFor="usuario">Usuario</label>
+              <label htmlFor="usuario">Correo</label>
               <input
                 id="usuario"
                 name="usuario"
@@ -117,11 +129,6 @@ function LoginAdmin() {
               {enviando ? "Verificando…" : "Iniciar sesión"} <span className="flecha">→</span>
             </button>
           </form>
-
-          <p className="acceso__aviso">
-            Acceso provisorio de prueba. El inicio de sesión real se conectará cuando esté el backend (PHP y
-            MySQL).
-          </p>
         </section>
       </main>
     </div>
