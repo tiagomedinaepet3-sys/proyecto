@@ -6,6 +6,7 @@ import Monitoreo from "./componentes/Monitoreo";
 import PruebaMotor from "./componentes/PruebaMotor";
 import RutaProtegida from "./componentes/RutaProtegida";
 import { MotorVision } from "./motor/MotorVision";
+import Registro from "./componentes/Registro";
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Inicio />} />
         <Route path="/admin/login" element={<LoginAdmin />} />
+        <Route path="/registro" element={<Registro />} />
         <Route path="/vision" element={<Pantalla />} />
         <Route path="/admin/monitoreo" element={ <RutaProtegida> <Monitoreo /> </RutaProtegida> } />
         <Route path="/prueba-motor" element={<PruebaMotor />} />

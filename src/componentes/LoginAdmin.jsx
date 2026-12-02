@@ -1,99 +1,116 @@
+// LoginAdmin.jsx: pantalla de inicio de sesión del operador (ruta /admin/login).
+
+// useState permite que el componente "recuerde" valores (lo que se escribe, los errores, etc.).
 import { useState } from "react";
+// Link: enlace interno sin recargar la página. useNavigate: cambiar de pantalla desde el código. useLocation: saber desde dónde llegó el usuario.
 import { Link, useLocation, useNavigate } from "react-router-dom";
+// Estilos de esta pantalla (también los usa Registro.jsx).
 import "./LoginAdmin.css";
-import CampoParticulas from "./CampoParticulas";
+// Dibujo de los tres triángulos.
+import Triangulos from "./Triangulos";
+// Funciones de sesión: iniciar, cerrar, saber si hay sesión abierta y quién es el usuario.
 import { cerrarSesion, haySesion, iniciarSesion, usuarioActual } from "../auth/sesion";
 
+// Define el componente de la pantalla de login.
 function LoginAdmin() {
-  const navigate = useNavigate();
+  // Función para cambiar de pantalla desde el código.
+  const navegar = useNavigate();
+  // Datos de la pantalla actual; sirven para saber si el usuario venía de otra página protegida.
   const ubicacion = useLocation();
 
-  const [usuario, setUsuario] = useState("");
-  const [clave, setClave] = useState("");
-  const [tocados, setTocados] = useState({ usuario: false, clave: false });
-  const [errorLogin, setErrorLogin] = useState("");
+  // Lo que el usuario escribe en el campo del correo (empieza vacío).
+  const [correo, setCorreo] = useState("");
+  // Lo que el usuario escribe en el campo de la contraseña (empieza vacío).
+  const [password, setPassword] = useState("");
+  // Mensajes de error de cada campo. Ejemplo: { correo: "Escribí tu correo." }
+  const [errores, setErrores] = useState({});
+  // Mensaje de error general (por ejemplo, contraseña incorrecta). Vacío = sin error.
+  const [errorGeneral, setErrorGeneral] = useState("");
+  // true mientras se espera la respuesta del servidor (sirve para bloquear el botón).
   const [enviando, setEnviando] = useState(false);
-
+  // Si ya había una sesión abierta guarda el correo de esa sesión; si no, null.
   const [sesionAbierta, setSesionAbierta] = useState(haySesion() ? usuarioActual() : null);
 
-  const errores = {
-    usuario: usuario.trim() ? "" : "Escribí tu correo o usuario.",
-    clave: clave ? "" : "Escribí tu contraseña.",
-  };
+  // Se ejecuta cuando el usuario aprieta "Iniciar sesión". "async" permite usar "await" para esperar al servidor.
+  async function enviar(evento) {
+    // Evita que el navegador recargue la página al enviar el formulario.
+    evento.preventDefault();
 
-  async function enviar(e) {
-    e.preventDefault();
-    setTocados({ usuario: true, clave: true });
-    if (errores.usuario || errores.clave) return;
+    // Arma un objeto con los errores encontrados (empieza vacío).
+    const nuevosErrores = {};
+    // Si el correo está vacío (sin contar espacios), agrega su mensaje de error.
+    if (correo.trim() === "") {
+      nuevosErrores.correo = "Escribí tu correo.";
+    }
+    // Si la contraseña está vacía, agrega su mensaje de error.
+    if (password === "") {
+      nuevosErrores.password = "Escribí tu contraseña.";
+    }
+    // Guarda los errores para que se muestren debajo de cada campo.
+    setErrores(nuevosErrores);
+    // Si hay al menos un error, se corta acá y no se envía nada al servidor.
+    if (Object.keys(nuevosErrores).length > 0) {
+      return;
+    }
+
+    // Marca que se está enviando (bloquea el botón) y borra el error general anterior.
     setEnviando(true);
-    setErrorLogin("");
-    const respuesta = await iniciarSesion(usuario.trim(), clave);
+    setErrorGeneral("");
+
+    // Envía el correo y la contraseña al servidor y espera la respuesta.
+    const respuesta = await iniciarSesion(correo.trim(), password);
+
+    // Si los datos eran correctos...
     if (respuesta.ok) {
+      // Decide a dónde ir: a la pantalla que quería ver antes de loguearse, o al monitoreo por defecto.
       const destino = (ubicacion.state && ubicacion.state.desde) || "/admin/monitoreo";
-      navigate(destino, { replace: true });
+      // Cambia de pantalla (replace evita que el botón "atrás" vuelva al login).
+      navegar(destino, { replace: true });
     } else {
+      // Si no, desbloquea el botón y muestra el error.
       setEnviando(false);
-      setErrorLogin("El usuario o la contraseña no coinciden. Revisalos y probá de nuevo.");
+      setErrorGeneral("El usuario o la contraseña no coinciden. Revisalos y probá de nuevo.");
     }
   }
 
-  const campo = (nombre) => ({
-    "aria-invalid": tocados[nombre] && errores[nombre] ? "true" : "false",
-    "aria-describedby": tocados[nombre] && errores[nombre] ? `error-${nombre}` : undefined,
-    onBlur: () => setTocados((t) => ({ ...t, [nombre]: true })),
-  });
-
+  // Lo que devuelve la función es lo que se dibuja en pantalla (JSX: HTML dentro de JavaScript).
   return (
+    // Contenedor de toda la pantalla.
     <div className="acceso">
-      <CampoParticulas />
-
+      {/* Contenido principal de la página. */}
       <main className="acceso__pantalla">
+        {/* Enlace para volver a la pantalla de inicio. */}
         <Link className="boton-texto acceso__volver" to="/">
           <span className="flecha flecha--atras">←</span> Volver al inicio
         </Link>
 
-        <div className="acceso__marca" aria-hidden="true">
-          <svg viewBox="0 0 200 180" focusable="false">
-            <g className="tri tri--exterior">
-              <polygon points="100,12 188,166 12,166" pathLength="1" />
-            </g>
-            <g className="tri tri--medio">
-              <polygon points="100,52 154,146 46,146" pathLength="1" />
-            </g>
-            <g className="tri tri--interior">
-              <polygon points="100,88 124,130 76,130" pathLength="1" />
-            </g>
-          </svg>
-        </div>
+        {/* Dibujo decorativo de la izquierda. */}
+        <Triangulos />
 
-        <section className="acceso__formulario" aria-labelledby="titulo-acceso">
-          <p className="rotulo elemento" style={{ "--i": 0 }}>
-            Monitorización
-          </p>
-          <h1 id="titulo-acceso" className="titulo titulo--md">
-            <span className="palabra">
-              <span style={{ "--i": 0 }}>Acceso</span>
-            </span>{" "}
-            <span className="palabra">
-              <span style={{ "--i": 1 }}>del</span>
-            </span>{" "}
-            <span className="palabra">
-              <span style={{ "--i": 2 }}>operador</span>
-            </span>
-          </h1>
+        {/* Zona del formulario (derecha). */}
+        <section className="acceso__formulario">
+          {/* Rótulo pequeño en mayúsculas, arriba del título. */}
+          <p className="rotulo">Monitorización</p>
+          {/* Título de la pantalla. */}
+          <h1 className="titulo titulo--md">Acceso del operador</h1>
 
+          {/* Este bloque solo se muestra si ya había una sesión abierta (&& significa "si es verdadero, mostrar"). */}
           {sesionAbierta && (
             <p className="acceso__sesion">
               Ya hay una sesión abierta ({sesionAbierta}).{" "}
+              {/* Enlace para continuar con esa sesión. */}
               <Link className="acceso__enlace" to="/admin/monitoreo">
                 Continuar al monitoreo
               </Link>{" "}
               ·{" "}
+              {/* Botón para cerrar esa sesión y quedar como visitante. */}
               <button
-                type="button"
-                className="acceso__enlace"
+                type="button" // type="button" evita que este botón envíe el formulario
+                className="acceso__enlace" // estilo de enlace
                 onClick={() => {
+                  // Borra la sesión guardada en el navegador.
                   cerrarSesion();
+                  // Oculta este aviso.
                   setSesionAbierta(null);
                 }}
               >
@@ -102,61 +119,65 @@ function LoginAdmin() {
             </p>
           )}
 
+          {/* Formulario. Al enviarlo se ejecuta la función enviar. noValidate desactiva los avisos del navegador (validamos nosotros). */}
           <form onSubmit={enviar} noValidate>
-            <div className="campo elemento" style={{ "--i": 1 }}>
-              <label htmlFor="usuario">Correo</label>
+            {/* Campo del correo. */}
+            <div className="campo">
+              {/* Etiqueta del campo; htmlFor la une con el input que tiene id="correo". */}
+              <label htmlFor="correo">Correo</label>
               <input
-                id="usuario"
-                name="usuario"
-                type="text"
-                autoComplete="username"
-                autoCapitalize="none"
-                spellCheck="false"
-                value={usuario}
-                onChange={(e) => setUsuario(e.target.value)}
-                {...campo("usuario")}
+                id="correo" // identificador, lo usa el label
+                type="text" // texto común (admite correos y también usuarios cargados a mano)
+                autoComplete="username" // ayuda al navegador a autocompletar
+                value={correo} // lo que se ve en el campo viene de la variable "correo"
+                onChange={(evento) => setCorreo(evento.target.value)} // cada vez que se escribe, se actualiza la variable
               />
-              {tocados.usuario && errores.usuario && (
-                <p id="error-usuario" className="campo__error">
-                  {errores.usuario}
-                </p>
-              )}
+              {/* Si hay error en este campo, se muestra el mensaje. */}
+              {errores.correo && <p className="campo__error">{errores.correo}</p>}
             </div>
 
-            <div className="campo elemento" style={{ "--i": 2 }}>
-              <label htmlFor="clave">Contraseña</label>
+            {/* Campo de la contraseña. */}
+            <div className="campo">
+              <label htmlFor="password">Contraseña</label>
               <input
-                id="clave"
-                name="clave"
-                type="password"
-                autoComplete="current-password"
-                value={clave}
-                onChange={(e) => setClave(e.target.value)}
-                {...campo("clave")}
+                id="password" // identificador, lo usa el label
+                type="password" // oculta lo que se escribe con puntos
+                autoComplete="current-password" // ayuda al navegador a autocompletar
+                value={password} // lo que se ve viene de la variable "password"
+                onChange={(evento) => setPassword(evento.target.value)} // actualiza la variable al escribir
               />
-              {tocados.clave && errores.clave && (
-                <p id="error-clave" className="campo__error">
-                  {errores.clave}
-                </p>
-              )}
+              {errores.password && <p className="campo__error">{errores.password}</p>}
             </div>
 
-            {errorLogin && (
+            {/* Error general (usuario o contraseña incorrectos). role="alert" hace que el lector de pantalla lo anuncie. */}
+            {errorGeneral && (
               <p className="campo__error campo__error--general" role="alert">
-                {errorLogin}
+                {errorGeneral}
               </p>
             )}
 
-            <div className="acceso__acciones elemento" style={{ "--i": 3 }}>
+            {/* Fila con el botón principal. */}
+            <div className="acceso__acciones">
+              {/* Botón de envío. Se desactiva mientras se espera al servidor. */}
               <button type="submit" className="boton" disabled={enviando}>
+                {/* Cambia el texto según el estado. */}
                 {enviando ? "Verificando…" : "Iniciar sesión"} <span className="flecha">→</span>
               </button>
             </div>
           </form>
+
+          {/* Enlace a la pantalla para crear una cuenta nueva. */}
+          <p className="acceso__aviso">
+            ¿Todavía no tenés cuenta?{" "}
+            <Link className="acceso__enlace" to="/registro">
+              Crear una cuenta
+            </Link>
+          </p>
         </section>
       </main>
     </div>
   );
 }
 
+// Permite usar este componente desde otros archivos (App.js lo importa).
 export default LoginAdmin;

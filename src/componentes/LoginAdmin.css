@@ -1,309 +1,296 @@
 /* ==========================================================
-   LoginAdmin.css — acceso del operador (/admin/login)
-   Misma estética que el inicio: ojo de partículas a la izquierda y el
-   formulario a la derecha, en una sola pantalla.
-========================================================== */
+   LoginAdmin.css: estilos del acceso (/admin/login) y del registro (/registro).
+   Misma estética que antes: fondo negro, triángulos a la izquierda y formulario a la derecha.
+   Se quitaron las animaciones (triángulos que se dibujaban y giraban, aparición escalonada).
+   Los colores (--color-...) vienen de index.css.
+   ========================================================== */
 
+/* Contenedor de toda la pantalla. */
 .acceso {
-  position: relative;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-  background: var(--color-void);
+  position: relative; /* permite ubicar elementos hijos dentro de este contenedor */
+  height: 100vh; /* alto: toda la ventana (para navegadores viejos) */
+  height: 100svh; /* alto: toda la ventana visible, también en celulares */
+  overflow: hidden; /* lo que sobresale no se ve (la pantalla de login no hace scroll) */
+  background: var(--color-void); /* fondo negro */
 }
 
+/* Cuadrícula principal: dibujo a la izquierda y formulario a la derecha. */
 .acceso__pantalla {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  column-gap: clamp(24px, 4vw, 64px);
-  width: 100%;
-  max-width: 1280px;
-  height: 100%;
-  margin: 0 auto;
-  padding: clamp(18px, 3.5vh, 36px) 24px clamp(20px, 5vh, 56px);
+  position: relative; /* referencia para los elementos de adentro */
+  display: grid; /* organiza los hijos en filas y columnas */
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); /* dos columnas: la izquierda un poco más ancha */
+  grid-template-rows: auto minmax(0, 1fr); /* dos filas: el enlace "volver" arriba y el resto abajo */
+  column-gap: clamp(24px, 4vw, 64px); /* espacio entre columnas (se adapta al ancho de la ventana) */
+  width: 100%; /* ocupa todo el ancho disponible */
+  max-width: 1280px; /* pero nunca más de 1280px */
+  height: 100%; /* ocupa todo el alto del contenedor */
+  margin: 0 auto; /* lo centra horizontalmente */
+  padding: clamp(18px, 3.5vh, 36px) 24px clamp(20px, 5vh, 56px); /* aire interior: arriba, costados y abajo */
 }
 
+/* Enlace "Volver" de arriba a la izquierda. */
 .acceso__volver {
-  grid-column: 1 / -1;
-  justify-self: start;
-  font-size: 13px;
+  grid-column: 1 / -1; /* ocupa las dos columnas */
+  justify-self: start; /* se pega al lado izquierdo */
+  font-size: 13px; /* texto chico */
 }
 
+/* Flecha del enlace "Volver": un poco separada del texto. */
 .flecha--atras {
-  margin-right: 4px;
+  margin-right: 4px; /* espacio a la derecha de la flecha */
 }
 
-/* lienzo de partículas: toda la pantalla, detrás del contenido */
+/* Lienzo de partículas. TEMPORAL: ya no lo usa el login, pero CampoParticulas.jsx (pantalla de Monitoreo)
+   todavía lo necesita. Se elimina cuando se simplifique Monitoreo. */
 .acceso__lienzo {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
+  position: absolute; /* se ubica respecto de la pantalla */
+  inset: 0; /* ocupa de borde a borde */
+  z-index: 0; /* queda detrás del contenido */
+  width: 100%; /* todo el ancho */
+  height: 100%; /* todo el alto */
+  pointer-events: none; /* no bloquea los clics del contenido */
 }
 
-/* ---------- Triángulo grande que se dibuja solo ---------- */
+/* ---------- Dibujo de los triángulos (columna izquierda) ---------- */
+
+/* Contenedor del dibujo. */
 .acceso__marca {
-  grid-column: 1;
-  grid-row: 2;
-  display: grid;
-  place-items: center;
-  min-height: 0;
+  grid-column: 1; /* va en la primera columna */
+  grid-row: 2; /* y en la segunda fila */
+  display: grid; /* se usa para centrar el dibujo */
+  place-items: center; /* centrado horizontal y vertical */
+  min-height: 0; /* permite que se achique si falta lugar */
 }
 
+/* Tamaño del dibujo. */
 .acceso__marca svg {
-  width: min(100%, 62vh);
-  max-height: 100%;
-  overflow: visible;
+  width: min(100%, 62vh); /* ancho: el de la columna, sin pasar del 62% del alto de la ventana */
+  max-height: 100%; /* nunca más alto que su contenedor */
+  overflow: visible; /* no recorta los bordes de las líneas */
 }
 
-.tri {
-  transform-box: fill-box;
-  transform-origin: center;
+/* Características comunes a los tres triángulos. */
+.acceso__triangulo {
+  fill: none; /* sin relleno: solo se ve el borde */
+  stroke-linejoin: round; /* esquinas redondeadas */
 }
 
-.tri polygon {
-  fill: none;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1; /* oculto: se va dibujando */
-  animation: dibujar 1.8s var(--ease) forwards;
+/* Triángulo grande: borde violeta. */
+.acceso__triangulo--exterior {
+  stroke: var(--color-electric-iris); /* color del borde */
+  stroke-width: 1.4; /* grosor del borde */
 }
 
-.tri--exterior polygon {
-  stroke: var(--color-electric-iris);
-  stroke-width: 1.4;
-  animation-delay: 0.3s;
-}
-
-.tri--medio polygon {
+/* Triángulo mediano: borde ámbar. */
+.acceso__triangulo--medio {
   stroke: var(--color-saffron-spark);
   stroke-width: 1;
-  animation-delay: 0.7s;
 }
 
-.tri--interior polygon {
+/* Triángulo chico: borde blanco. */
+.acceso__triangulo--interior {
   stroke: var(--color-bone-white);
   stroke-width: 1;
-  animation-delay: 1.1s;
 }
 
-/* una vez dibujados, giran despacio en sentidos opuestos */
-.tri--exterior {
-  animation: girar-tri 90s linear 2.2s infinite;
-}
-.tri--medio {
-  animation: girar-tri 60s linear 2.2s infinite reverse;
-}
-.tri--interior {
-  animation: girar-tri 40s linear 2.2s infinite;
-}
+/* ---------- Formulario (columna derecha) ---------- */
 
-@keyframes dibujar {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes girar-tri {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* ---------- Aparición escalonada del formulario ---------- */
-.elemento {
-  animation: aparecer 0.9s var(--ease) both;
-  animation-delay: calc(0.9s + var(--i, 0) * 0.14s);
-}
-
-.palabra {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: top;
-  padding-bottom: 0.14em;
-  margin-bottom: -0.14em;
-}
-
-.palabra > span {
-  display: inline-block;
-  animation: subir-palabra 1.1s var(--ease) both;
-  animation-delay: calc(0.6s + var(--i, 0) * 0.12s);
-}
-
-@keyframes aparecer {
-  from {
-    opacity: 0;
-    transform: translateY(26px);
-  }
-}
-
-@keyframes subir-palabra {
-  from {
-    transform: translateY(115%);
-  }
-}
-
-.acceso__acciones {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 24px;
-  margin-top: 6px;
-}
-
-.acceso__acciones .boton {
-  margin-top: 0;
-}
-
-.acceso__saltear {
-  background: none;
-  border-top: 0;
-  border-left: 0;
-  border-right: 0;
-  font-size: 12px;
-}
-
+/* Contenedor del formulario. */
 .acceso__formulario {
-  grid-column: 2;
-  grid-row: 2;
-  align-self: center;
-  width: 100%;
-  max-width: 400px;
+  grid-column: 2; /* va en la segunda columna */
+  grid-row: 2; /* y en la segunda fila */
+  align-self: center; /* centrado vertical */
+  width: 100%; /* ocupa todo el ancho de su columna */
+  max-width: 400px; /* pero no más de 400px */
 }
 
+/* Título del formulario: separación arriba y abajo. */
 .acceso__formulario .titulo {
-  margin: 8px 0 28px;
+  margin: 8px 0 28px; /* arriba, costados y abajo */
 }
 
+/* Cada campo (etiqueta + casilla + error). */
 .campo {
-  display: grid;
-  gap: 6px;
-  margin-bottom: 18px;
+  display: grid; /* apila los elementos uno debajo del otro */
+  align-content: start; /* los elementos quedan arriba: si un campo vecino tiene un error largo, este no se desalinea */
+  gap: 6px; /* espacio entre etiqueta, casilla y error */
+  margin-bottom: 18px; /* espacio hasta el campo siguiente */
 }
 
+/* Texto de la etiqueta. */
 .campo label {
-  color: var(--color-silver-mist);
-  font-size: 13px;
-  font-weight: 400;
+  color: var(--color-silver-mist); /* gris claro */
+  font-size: 13px; /* texto chico */
+  font-weight: 400; /* grosor normal */
 }
 
+/* Casilla donde se escribe. */
 .campo input {
-  width: 100%;
-  min-height: 48px;
-  padding: 0 16px;
-  border: 1px solid #2a2a2a;
-  border-radius: 14px;
-  background: #0d0d0d;
-  color: var(--color-bone-white);
-  font: inherit;
-  font-weight: 200;
-  transition: border-color 0.2s var(--ease);
+  width: 100%; /* ocupa todo el ancho del campo */
+  min-height: 48px; /* alto mínimo cómodo para tocar */
+  padding: 0 16px; /* aire a los costados del texto */
+  border: 1px solid #2a2a2a; /* borde gris oscuro */
+  border-radius: 14px; /* esquinas redondeadas */
+  background: #0d0d0d; /* fondo casi negro */
+  color: var(--color-bone-white); /* texto blanco */
+  font: inherit; /* usa la misma tipografía del resto de la página */
+  font-weight: 200; /* letra liviana */
+  color-scheme: dark; /* hace que el selector de fecha del navegador se vea oscuro */
 }
 
+/* Al pasar el mouse, el borde se aclara un poco. */
 .campo input:hover {
   border-color: #3a3a3a;
 }
 
+/* Al hacer clic o llegar con el teclado, el borde se vuelve violeta. */
 .campo input:focus-visible {
-  border-color: var(--color-electric-iris);
-  outline: 2px solid var(--color-electric-iris);
-  outline-offset: 2px;
+  border-color: var(--color-electric-iris); /* borde violeta */
+  outline: 2px solid var(--color-electric-iris); /* contorno violeta */
+  outline-offset: 2px; /* separación entre el borde y el contorno */
 }
 
-.campo input[aria-invalid="true"] {
-  border-color: #ff6b6b;
-}
-
+/* Mensaje de error debajo de un campo. */
 .campo__error {
-  color: #ff8a8a;
-  font-size: 13px;
+  color: #ff8a8a; /* rojo suave */
+  font-size: 13px; /* texto chico */
 }
 
+/* Error general (el de abajo de todo el formulario). */
 .campo__error--general {
-  margin-bottom: 14px;
+  margin-bottom: 14px; /* espacio hasta el botón */
 }
 
-.acceso__formulario .boton {
-  margin-top: 6px;
+/* Fila donde está el botón principal. */
+.acceso__acciones {
+  display: flex; /* elementos en fila */
+  flex-wrap: wrap; /* si no entran, pasan a la línea siguiente */
+  align-items: center; /* centrados verticalmente */
+  gap: 8px 24px; /* espacio entre elementos */
+  margin-top: 6px; /* separación respecto al campo anterior */
 }
 
+/* Botón principal mientras se espera al servidor. */
 .acceso__formulario .boton[disabled] {
-  opacity: 0.6;
-  cursor: progress;
+  opacity: 0.6; /* se ve apagado */
+  cursor: progress; /* el cursor muestra que está trabajando */
 }
 
+/* Texto de abajo ("¿Todavía no tenés cuenta?"). */
 .acceso__aviso {
-  margin-top: 28px;
-  color: var(--color-ash-gray);
-  font-size: 12px;
-  line-height: 1.5;
+  margin-top: 28px; /* separación respecto al formulario */
+  color: var(--color-ash-gray); /* gris */
+  font-size: 12px; /* texto chico */
+  line-height: 1.5; /* espacio entre renglones */
 }
 
-/* Celulares y ventanas bajas: se apila y se puede hacer scroll */
+/* Aviso de "ya hay una sesión abierta". */
+.acceso__sesion {
+  margin-bottom: 20px; /* separación respecto al formulario */
+  color: var(--color-silver-mist); /* gris claro */
+  font-size: 13px; /* texto chico */
+  line-height: 1.5; /* espacio entre renglones */
+}
+
+/* Enlaces y botones con aspecto de enlace (subrayados). */
+.acceso__enlace {
+  padding: 0; /* sin aire interior */
+  border: 0; /* sin borde (importa cuando es un botón) */
+  background: none; /* sin fondo */
+  color: var(--color-bone-white); /* blanco */
+  font: inherit; /* misma tipografía del texto que lo rodea */
+  text-decoration: underline; /* subrayado */
+  text-decoration-color: rgba(255, 255, 255, 0.35); /* subrayado blanco semitransparente */
+  text-underline-offset: 4px; /* separación entre el texto y el subrayado */
+  cursor: pointer; /* cursor de mano */
+}
+
+/* Al pasar el mouse, el subrayado se vuelve blanco completo. */
+.acceso__enlace:hover {
+  text-decoration-color: var(--color-bone-white);
+}
+
+/* ---------- Registro: formulario más largo ---------- */
+
+/* En el registro la página puede crecer y hacer scroll. */
+.acceso--registro {
+  height: auto; /* el alto se adapta al contenido */
+  min-height: 100svh; /* pero como mínimo ocupa toda la ventana */
+  overflow: visible; /* no recorta el contenido */
+}
+
+/* La cuadrícula también crece con el contenido. */
+.acceso--registro .acceso__pantalla {
+  height: auto; /* alto según el contenido */
+}
+
+/* El formulario del registro es más ancho para que entren dos columnas de campos. */
+.acceso--registro .acceso__formulario {
+  align-self: start; /* se pega arriba en vez de centrarse */
+  max-width: 520px; /* hasta 520px de ancho */
+}
+
+/* Los triángulos se quedan a la vista mientras se hace scroll. */
+.acceso--registro .acceso__marca {
+  position: sticky; /* se "pega" a un borde al hacer scroll */
+  top: 24px; /* distancia al borde superior de la ventana */
+  align-self: start; /* se ubica arriba de su celda */
+  height: 62vh; /* alto fijo para que se vea completo */
+}
+
+/* Cuadrícula de dos columnas con los campos del registro. */
+.campos {
+  display: grid; /* organiza los campos en filas y columnas */
+  grid-template-columns: 1fr 1fr; /* dos columnas iguales */
+  column-gap: 16px; /* espacio entre columnas */
+}
+
+/* Campos que ocupan las dos columnas (correo y teléfono). */
+.campo--ancho {
+  grid-column: 1 / -1; /* desde la primera columna hasta la última */
+}
+
+/* ---------- Celulares y ventanas bajas ---------- */
+
+/* Si la ventana es angosta o baja, todo se apila en una sola columna y se puede hacer scroll. */
 @media (max-width: 899px), (max-height: 559px) {
   .acceso {
-    height: auto;
-    min-height: 100svh;
-    overflow-x: clip;
-    overflow-y: visible;
+    height: auto; /* el alto se adapta al contenido */
+    min-height: 100svh; /* como mínimo ocupa toda la ventana */
+    overflow-x: clip; /* evita el desplazamiento horizontal */
+    overflow-y: visible; /* permite el scroll vertical */
   }
 
   .acceso__pantalla {
-    display: flex;
-    flex-direction: column;
-    height: auto;
-    gap: 16px;
+    display: flex; /* pasa de cuadrícula a una columna simple */
+    flex-direction: column; /* los elementos van uno debajo del otro */
+    height: auto; /* alto según el contenido */
+    gap: 16px; /* espacio entre elementos */
   }
 
-  .acceso__marca {
-    height: 180px;
-    flex: none;
+  .acceso__marca,
+  .acceso--registro .acceso__marca {
+    position: static; /* deja de quedarse pegado al hacer scroll */
+    height: 180px; /* el dibujo se achica */
+    flex: none; /* no se estira ni se encoge */
   }
 
-  .acceso__formulario {
-    align-self: stretch;
-    max-width: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .elemento,
-  .palabra > span,
-  .tri polygon,
-  .tri {
-    animation: none;
+  /* El dibujo tiene un alto fijo igual al de su contenedor (antes desbordaba y tapaba el título). */
+  .acceso__marca svg {
+    width: auto; /* el ancho se calcula solo, según las proporciones del dibujo */
+    height: 180px; /* alto fijo en píxeles (un porcentaje no funciona bien dentro de una cuadrícula) */
   }
 
-  .tri polygon {
-    stroke-dashoffset: 0;
+  .acceso__formulario,
+  .acceso--registro .acceso__formulario {
+    align-self: stretch; /* ocupa todo el ancho */
+    max-width: none; /* sin límite de ancho */
   }
 }
 
-/* aviso de sesión ya abierta */
-.acceso__sesion {
-  margin-bottom: 20px;
-  color: var(--color-silver-mist);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
-.acceso__enlace {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-bone-white);
-  font: inherit;
-  text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.35);
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
-
-.acceso__enlace:hover {
-  text-decoration-color: var(--color-bone-white);
+/* En celulares muy angostos, los campos del registro pasan a una sola columna. */
+@media (max-width: 560px) {
+  .campos {
+    grid-template-columns: 1fr; /* una sola columna */
+  }
 }
